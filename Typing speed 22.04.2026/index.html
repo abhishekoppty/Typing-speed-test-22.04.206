@@ -1,0 +1,282 @@
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Typing Speed Test</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                background: #f5f7fb;
+                margin: 0;
+                padding: 0;
+                text-align: center;
+            }
+
+            .container {
+                margin-top: 60px;
+            }
+
+            h2,
+            h3 {
+                color: #1e3a8a;
+            }
+
+            input {
+                padding: 10px;
+                width: 250px;
+                margin: 5px;
+                border: 1px solid #ccc;
+                border-radius: 6px;
+            }
+
+            #testSection {
+                background: white;
+                width: 70%;
+                margin: auto;
+                margin-top: 20px;
+                padding: 25px;
+                border-radius: 12px;
+                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            }
+
+            #text {
+                background: #f0f4ff;
+                padding: 15px;
+                border-radius: 8px;
+                font-size: 18px;
+                margin-bottom: 15px;
+            }
+
+            textarea {
+                width: 90%;
+                height: 130px;
+                padding: 12px;
+                font-size: 16px;
+                border-radius: 8px;
+                border: 1px solid #ccc;
+                outline: none;
+                resize: none;
+            }
+
+            button {
+                padding: 10px 18px;
+                margin: 8px;
+                border: none;
+                border-radius: 6px;
+                cursor: pointer;
+                font-weight: bold;
+                transition: 0.2s;
+                background-color: #1e3a8a;
+                color: white;
+            }
+
+            p {
+                font-size: 16px;
+                margin: 6px;
+            }
+
+            .popup {
+                display: none;
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: white;
+                padding: 25px;
+                border-radius: 12px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+                width: 300px;
+            }
+
+            .history {
+                margin-top: 20px;
+                background: white;
+                width: 70%;
+                margin-left: auto;
+                margin-right: auto;
+                padding: 15px;
+                border-radius: 10px;
+                box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+                text-align: left;
+            }
+
+            .history p {
+                border-bottom: 1px solid #eee;
+                padding: 10px 0;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div id="formSection">
+                <h2>Typing Test</h2>
+
+                <input type="text" id="name" placeholder="Enter Name"><br><br>
+                <input type="email" id="email" placeholder="Enter Email"><br><br>
+
+                <button onclick="showTest()">Start Exam</button>
+            </div>
+            <div id="testSection" style="display: none">
+
+            <h3 id="text"></h3>
+
+            <textarea id="input" placeholder="Start typing..." disabled></textarea><br><br>
+
+            <button onclick="startTest()">Start</button>
+            <button onclick="finishTest()">Finish</button>
+            <button onclick="showHistory()">Show History</button>
+
+            <p>Time: <span id="time">60</span>s</p>
+            <p>WPM: <span id="wpm">0</span></p>
+            <p>Mistakes: <span id="mistakes">0</span></p>
+            <p>Accuracy: <span id="accuracy">0</span>%</p>
+
+            <div id="historyBox" class="history"></div>
+        </div>
+        </div>
+
+        <div id="popup" class="popup">
+        <h2>Congratulations!</h2>
+
+        <p>WPM: <span id="finalWpm"></span></p>
+        <p>Mistakes: <span id="finalMistakes"></span></p>
+        <p>Accuracy: <span id="finalAccuracy"></span>%</p>
+
+        <button onclick="closePopup()">Close</button>
+        </div>
+
+        <script>
+            let text = "Hi I am Abhishek, I am a web developer. I love coding and creating new projects.";
+            let time = 60;
+            let timer;
+            let started = false;
+
+            document.getElementById("text").innerText = text;
+
+            function showTest() {
+                let name = document.getElementById("name").value;
+                let email = document.getElementById("email").value;
+
+                if (name === "" || email === "") {
+                    alert("Please fill all fields");
+                    return;
+                }
+                document.getElementById("formSection").style.display = "none";
+                document.getElementById("testSection").style.display = "block";
+            }
+
+        // START TEST
+            function startTest() {
+                if (started) return;
+
+                started = true;
+                document.getElementById("input").disabled = false;
+                document.getElementById("input").focus();
+
+                timer = setInterval(() => {
+                    time--;
+                    document.getElementById("time").innerText = time;
+
+                    if (time === 0) {
+                        finishTest();
+                    }
+                }, 1000);
+            }
+
+        // TYPING CHECK
+            document.getElementById("input").addEventListener("input", function () {
+
+                let inputText = this.value;
+
+                let mistakes = 0;
+                let correct = 0;
+
+                for (let i = 0; i < inputText.length; i++) {
+                    if (inputText[i] === text[i]) {
+                        correct++;
+                    } else {
+                        mistakes++;
+                    }
+                }
+                document.getElementById("mistakes").innerText = mistakes;
+
+                let accuracy = inputText.length ? (correct / inputText.length) * 100 : 0;
+                document.getElementById("accuracy").innerText = accuracy.toFixed(2);
+
+                let words = inputText.trim().split(" ").length;
+                let timeUsed = (60 - time) / 60;
+                let wpm = timeUsed ? words / timeUsed : 0;
+
+                document.getElementById("wpm").innerText = Math.round(wpm);
+            });
+
+            // FINISH TEST
+            function finishTest() {
+                clearInterval(timer);
+                started = false;
+
+                let wpm = document.getElementById("wpm").innerText;
+                let mistakes = document.getElementById("mistakes").innerText;
+                let accuracy = document.getElementById("accuracy").innerText;
+
+                document.getElementById("finalWpm").innerText = wpm;
+                document.getElementById("finalMistakes").innerText = mistakes;
+                document.getElementById("finalAccuracy").innerText = accuracy;
+
+                document.getElementById("popup").style.display = "block";
+
+                saveResult(wpm, mistakes, accuracy);
+            }
+
+            // SAVE TO LOCALSTORAGE
+            function saveResult(wpm, mistakes, accuracy) {
+                let data = JSON.parse(localStorage.getItem("typing_history") || "[]");
+
+                let result = {
+                    name: document.getElementById("name").value,
+                    email: document.getElementById("email").value,
+                    wpm: wpm,
+                    mistakes: mistakes,
+                    accuracy: accuracy,
+                    date: new Date().toLocaleString(),
+                };
+
+                data.unshift(result);
+                localStorage.setItem("typing_history", JSON.stringify(data));
+            }
+
+            // SHOW HISTORY
+            function showHistory() {
+                let box = document.getElementById("historyBox");
+                let data = JSON.parse(localStorage.getItem("typing_history") || "[]");
+
+                if (data.length === 0) {
+                    box.innerHTML = "<p>No history found</p>";
+                    return;
+                }
+
+                box.innerHTML = "<h3>History</h3>";
+
+                data.forEach((item) => {
+                box.innerHTML += `
+                    <p>
+                    <b>Name:</b> ${item.name}<br>
+                    <b>Email:</b> ${item.email}<br>
+                    <b>WPM:</b> ${item.wpm}<br>
+                    <b>Mistakes:</b> ${item.mistakes}<br>
+                    <b>Accuracy:</b> ${item.accuracy}%<br>
+                    <small>${item.date}</small>
+                    <hr>
+                    </p>
+                `;
+                });
+            }
+
+            // CLOSE POPUP
+            function closePopup() {
+                document.getElementById("popup").style.display = "none";
+            }
+        </script>
+    </body>
+    </html>
